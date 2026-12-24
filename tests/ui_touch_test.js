@@ -152,6 +152,27 @@ async function main() {
   await ev(`closeLightbox(); 1`);
   await sleep(300);
 
+  /* 「戻る」で拡大表示だけが閉じる */
+  const lbHidden = `document.querySelector('#lightbox').hidden`;
+  const [bx, by] = await centerOf(imgSel);
+  const y0 = await ev('scrollY');
+  await tap(bx, by); await sleep(700);
+  check('戻るの確認：拡大表示が開いている', (await ev(lbHidden)) === false);
+  await ev(`history.back(); 1`); await sleep(500);
+  check('「戻る」で拡大表示が閉じる', (await ev(lbHidden)) === true);
+  check('「戻る」で閉じても、サイトの同じ位置に残る', (await ev(`location.pathname.endsWith('index.html') && scrollY`)) === y0);
+
+  await tap(bx, by); await sleep(700);
+  await ev(`openLogin('いいねするには'); history.back(); 1`); await sleep(500);
+  check('上に出ているログインは、「戻る」で先に閉じる',
+    (await ev(`document.querySelector('#loginModal').hidden && !${lbHidden}`)) === true);
+  await ev(`document.querySelector('.lb-close').click(); 1`); await sleep(500);
+  check('× で閉じたら履歴も戻る（「戻る」が空振りしない）', (await ev(`${lbHidden} && !history.state`)) === true);
+
+  await ev(`openLightbox(${JSON.stringify(wid)}); closeLightbox(); openLightbox(${JSON.stringify(wid)}); 1`); await sleep(500);
+  check('閉じてすぐ開き直しても、開いたままになる', (await ev(`!${lbHidden} && !!history.state?.lb`)) === true);
+  await ev(`closeLightbox(); 1`); await sleep(500);
+
   /* 「コメント」ボタンでコメント欄まで送られる */
   await ev(`document.querySelector('.post[data-work="${wid}"] [data-open-comments]').click(); 1`);
   await sleep(900);

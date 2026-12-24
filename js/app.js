@@ -248,10 +248,10 @@ async function boot() {
       state.online = true;
     } catch (err) {
       console.error('[椿HP] サーバーから読み込めませんでした:', err);
-      showModeNote('サーバーにつながらないため、見本モードで表示しています。');
+      showModeNote('いまサーバーにつながらないため、見本の絵を表示しています。少し時間をおいて、開き直してください。');
     }
   } else {
-    showModeNote('見本モードです（config.js が未設定）。投稿もハートもコメントも、この端末の中だけに保存されます。');
+    showModeNote('準備中です。飾ってあるのは見本の絵で、いいねやコメントは、まだほかの人には届きません。');
   }
 
   if (!data) {
@@ -274,9 +274,12 @@ async function boot() {
   renderCommentForm();
   showPage('home');
 
+  /* 拡大表示のまま再読み込みされたときの、古い印を消す */
+  if (history.state?.lb) { try { history.replaceState(null, ''); } catch {} }
+
   /* 共有リンク（?w=…）で来たら、その絵を開く */
   const wanted = new URLSearchParams(location.search).get('w');
-  if (wanted && workById(wanted)) openLightbox(wanted);
+  if (wanted && workById(wanted)) openLightbox(wanted, 0, { noHistory: true });
 }
 
 buildProfileModal();

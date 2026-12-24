@@ -94,7 +94,7 @@ const GALLERY = [
     date: '2026-08-10',
     desc: '空の色をやりたかっただけの絵。',
     tags: ['風景', '夕焼け'],
-    baseViews: 312, baseHearts: 48,
+    baseViews: 0, baseHearts: 0,
     comments: [
       { name: 'ななし', text: '空の色すき', date: '2026-08-11',
         avatar: { icon: 'star', color: '#3d7ea6' } },
@@ -108,7 +108,7 @@ const GALLERY = [
     date: '2026-08-06',
     desc: '波を重ねるのが楽しかった。',
     tags: ['風景', '海'],
-    baseViews: 198, baseHearts: 26,
+    baseViews: 0, baseHearts: 0,
     comments: [],
   },
   {
@@ -119,7 +119,7 @@ const GALLERY = [
     date: '2026-08-01',
     desc: 'ハンドルネームの花。看板がわり。',
     tags: ['花'],
-    baseViews: 540, baseHearts: 97,
+    baseViews: 0, baseHearts: 0,
     comments: [
       { name: 'とおりすがり', text: '色が強くていい', date: '2026-08-02',
         avatar: { icon: 'cat', color: '#e0783c' },
@@ -140,7 +140,7 @@ const GALLERY = [
     date: '2026-07-28',
     desc: '夜のビル。窓ひとつずつ塗った。',
     tags: ['夜', '街'],
-    baseViews: 143, baseHearts: 19,
+    baseViews: 0, baseHearts: 0,
     comments: [],
   },
   {
@@ -151,7 +151,7 @@ const GALLERY = [
     date: '2026-07-20',
     desc: '奥に行くほど薄くするやつの練習。',
     tags: ['風景', '森'],
-    baseViews: 221, baseHearts: 34,
+    baseViews: 0, baseHearts: 0,
     comments: [],
   },
   {
@@ -162,7 +162,7 @@ const GALLERY = [
     date: '2026-07-11',
     desc: '落書き。',
     tags: ['落書き'],
-    baseViews: 88, baseHearts: 11,
+    baseViews: 0, baseHearts: 0,
     comments: [],
   },
 
@@ -175,7 +175,7 @@ const GALLERY = [
     date: '2026-08-14',
     desc: '線を引いて、色を置いて、直して。3枚ならべた。',
     tags: ['メイキング'],
-    baseViews: 88, baseHearts: 19,
+    baseViews: 0, baseHearts: 0,
     comments: [],
   },
 
@@ -187,7 +187,7 @@ const GALLERY = [
     date: '2026-08-15',
     desc: '絵は描けていないが、下書きだけ増えていく。そのうち出す。',
     tags: ['雑記'],
-    baseViews: 41, baseHearts: 7,
+    baseViews: 0, baseHearts: 0,
     comments: [],
   },
 ];

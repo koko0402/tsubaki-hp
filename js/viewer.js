@@ -45,6 +45,7 @@ const lb = {
   pointers: new Map(),
   pinchStart: 0, pinchScale: 1,
   panning: false, panX: 0, panY: 0,
+  leaving: false,            /* × で閉じて、履歴を戻している最中 */
 };
 
 const MIN_SCALE = 1, MAX_SCALE = 8;
@@ -235,10 +236,59 @@ function showLbImage(at) {
   $('#lbNext').setAttribute('aria-label', inside ? '次の画像' : '次の絵');
 }
 
-/** opts.toComments: 開いたらコメント欄のところまで送る（フィードの「コメント」から来たとき） */
+/* ---------- 「戻る」で閉じる ----------
+   開いたときに履歴を1つ足しておき、戻るで閉じられるようにする。
+   URL は変えない（Google ログインの戻り先が、今の URL をそのまま使うため）。 */
+function lbHistoryPush() {
+  try { history.pushState({ lb: lb.id }, ''); } catch {}
+}
+
+/** 共有リンクで来たときの ?w= を消す（file:// では効かないので握りつぶす） */
+function stripSharedParam() {
+  if (!new URLSearchParams(location.search).has('w')) return;
+  try {
+    const url = new URL(location.href);
+    url.searchParams.delete('w');
+    history.replaceState(null, '', url.pathname + url.search);
+  } catch {}
+}
+
+/** 拡大表示の上に出ているものがあれば、それだけ閉じる */
+function closeOverLightbox() {
+  if (!$('#stampBoard').hidden)   { closeStampBoard(); return true; }
+  if (!$('#loginModal').hidden)   { closeLogin();      return true; }
+  if (!$('#profileModal').hidden) { closeProfile();    return true; }
+  if (!$('#stampSheet').hidden)   { closeStampSheet(); return true; }
+  return false;
+}
+
+function onHistoryMove() {
+  const target = history.state?.lb;
+
+  /* × などで閉じたあとの後始末。戻りきる前に次の絵が開いていたら、足し直す */
+  if (lb.leaving) {
+    lb.leaving = false;
+    stripSharedParam();
+    if (!lb.root.hidden) lbHistoryPush();
+    return;
+  }
+
+  if (target) {                              /* 「進む」で来た */
+    if (lb.root.hidden) openLightbox(target, 0, { noHistory: true });
+    return;
+  }
+  if (lb.root.hidden) return;
+  if (closeOverLightbox()) { lbHistoryPush(); return; }
+  hideLightbox();
+  stripSharedParam();
+}
+
+/** opts.noHistory: 履歴を足さない（共有リンクで来たときの「戻る」は、元いた場所に帰る）
+    opts.toComments: 開いたらコメント欄のところまで送る（フィードの「コメント」から来たとき） */
 async function openLightbox(id, at = 0, opts = {}) {
   const w = workById(id);
   if (!w) return;
+  const wasClosed = lb.root.hidden;
   lb.id = id;
   lb.token++;
   lb.files = filesOf(w);
@@ -258,6 +308,7 @@ async function openLightbox(id, at = 0, opts = {}) {
   renderCommentForm();
 
   lb.root.hidden = false;
+  if (wasClosed && !opts.noHistory && !lb.leaving) lbHistoryPush();
   document.body.style.overflow = 'hidden';
   $('#lbHeartBtn').focus({ preventScroll: true });
 
@@ -284,20 +335,20 @@ async function openLightbox(id, at = 0, opts = {}) {
   } catch (err) { console.warn(err); }
 }
 
-function closeLightbox() {
+function hideLightbox() {
   lb.root.hidden = true;
   lb.token++;
   lb.img.removeAttribute('src');
   if ($('#profileModal').hidden) document.body.style.overflow = '';
+}
 
-  /* URLに ?w= が付いていたら消しておく（file:// では効かないので握りつぶす） */
-  if (new URLSearchParams(location.search).has('w')) {
-    try {
-      const url = new URL(location.href);
-      url.searchParams.delete('w');
-      history.replaceState(null, '', url.pathname + url.search);
-    } catch {}
-  }
+function closeLightbox() {
+  if (lb.root.hidden) return;
+  hideLightbox();
+  if (lb.leaving) return;
+  /* 開いたときに足した履歴を戻しておく。残すと「戻る」が1回空振りする */
+  if (history.state?.lb) { lb.leaving = true; history.back(); }
+  else stripSharedParam();
 }
 
 /* ‹ › の動き。
@@ -419,6 +470,7 @@ function bindLightbox() {
   lb.root  = $('#lightbox');
   lb.img   = $('#lbImg');
   lb.stage = $('#lbStage');
+  window.addEventListener('popstate', onHistoryMove);
 
   $$('[data-close]', lb.root).forEach(el => el.addEventListener('click', closeLightbox));
   $('#lbPrev').addEventListener('click', () => stepLightbox(-1));
